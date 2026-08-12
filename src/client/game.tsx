@@ -5,7 +5,14 @@ import { createRoot } from 'react-dom/client';
 import { navigateTo } from '@devvit/web/client';
 import type { InitResponse, VerifyResponse } from '../shared/api';
 
-type Status = 'loading' | 'ready' | 'checking' | 'eligible' | 'not-found' | 'error';
+type Status =
+  | 'loading'
+  | 'preview'
+  | 'ready'
+  | 'checking'
+  | 'eligible'
+  | 'not-found'
+  | 'error';
 
 export const App = () => {
   const [identity, setIdentity] = useState<InitResponse | null>(null);
@@ -22,7 +29,7 @@ export const App = () => {
         setIdentity(data);
         setStatus(data.authenticated ? 'ready' : 'error');
       })
-      .catch(() => setStatus('error'));
+      .catch(() => setStatus('preview'));
   }, []);
 
   const verify = async () => {
@@ -41,6 +48,7 @@ export const App = () => {
 
   const headline = {
     loading: 'Reading your Reddit identity…',
+    preview: 'UI preview — open the Reddit playtest for live verification',
     ready: 'Ready to check your comments',
     checking: 'Checking recent Reddit comments…',
     eligible: 'WallStreetBets comment found',
@@ -53,13 +61,15 @@ export const App = () => {
       <section className="mx-auto flex min-h-[85vh] max-w-3xl flex-col justify-between border border-[#33382d] bg-[#12140f] p-6 shadow-[8px_8px_0_#c7ff2e] sm:p-10">
         <header className="flex items-center justify-between border-b border-[#33382d] pb-5">
           <strong className="text-2xl tracking-[-0.08em]">GMEB</strong>
-          <span className="text-xs tracking-[0.2em] text-[#c7ff2e]">REDDIT PROOF</span>
+          <span className="text-xs tracking-[0.2em] text-[#c7ff2e]">
+            {status === 'preview' ? 'UI PREVIEW' : 'REDDIT PROOF'}
+          </span>
         </header>
 
         <div className="py-12">
           <p className="mb-3 text-xs tracking-[0.2em] text-[#9ca58d]">SIGNED IN AS</p>
           <h1 className="text-4xl font-black uppercase leading-none sm:text-6xl">
-            {identity?.username ? `u/${identity.username}` : 'Reddit user'}
+            {identity?.username ? `u/${identity.username}` : status === 'preview' ? 'GMEB VERIFIER' : 'Reddit user'}
           </h1>
           <p className="mt-8 max-w-xl text-lg text-[#c9cdbf]">{headline}</p>
 
@@ -88,7 +98,9 @@ export const App = () => {
             {status === 'checking' ? 'CHECKING…' : 'VERIFY r/WALLSTREETBETS COMMENT'}
           </button>
           <p className="mt-4 text-xs leading-5 text-[#7f8873]">
-            Preliminary proof only. This does not reserve or authorize an on-chain GMEB claim.
+            {status === 'preview'
+              ? 'Vercel displays the interface only. Reddit identity and comment access run exclusively inside the Devvit app.'
+              : 'Preliminary proof only. This does not reserve or authorize an on-chain GMEB claim.'}
           </p>
         </footer>
       </section>
